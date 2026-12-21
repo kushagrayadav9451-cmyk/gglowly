@@ -1,10 +1,76 @@
 (() => {
   const categories = [
-    "Makeup", "Skin", "Hair", "Bath & Body", "Natural", "Mom & Baby",
-    "Health & Wellness", "Men", "Fragrance", "Fashion Selects"
+    "Makeup", "Skin", "Hair", "Appliances", "Bath & Body", "Natural",
+    "Mom & Baby", "Health & Wellness", "Men", "Fragrance", "Fashion Selects"
   ];
   const categorySlug = category => category.toLowerCase().replace(/&/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const slugCategory = slug => categories.find(category => categorySlug(category) === slug);
+  const categoryMenus = {
+    Makeup: [
+      { title: "Face", items: ["Primer", "Concealer", "Foundation", "Setting powder", "Blush", "Bronzer", "Highlighter", "Setting spray"] },
+      { title: "Eyes", items: ["Kajal", "Eyeliner", "Mascara", "Eyeshadow", "Brow pencil", "False lashes"] },
+      { title: "Lips & nails", items: ["Lipstick", "Liquid lipstick", "Lip liner", "Lip gloss", "Lip tint", "Lip balm", "Nail polish", "Nail care"] },
+      { title: "Brushes & tools", items: ["Face brush", "Eye brush", "Brush set", "Makeup sponge", "Eyelash curler", "Makeup mirror"] }
+    ],
+    Skin: [
+      { title: "Cleanse", items: ["Face wash", "Micellar water", "Cleansing balm", "Face wipes", "Exfoliator"] },
+      { title: "Moisturize", items: ["Day cream", "Night cream", "Face oil", "Gel moisturizer", "Eye cream"] },
+      { title: "Treatments", items: ["Vitamin C serum", "Hydrating serum", "Spot treatment", "Sheet mask", "Clay mask", "Eye gel"] },
+      { title: "Sun & care", items: ["Face sunscreen", "Face mist", "Lip care", "After-sun gel"] }
+    ],
+    Hair: [
+      { title: "Wash", items: ["Shampoo", "Dry shampoo", "Conditioner", "Scalp cleanser", "Anti-dandruff shampoo"] },
+      { title: "Nourish", items: ["Hair oil", "Hair serum", "Hair mask", "Leave-in conditioner", "Scalp treatment"] },
+      { title: "Style", items: ["Hair spray", "Curl cream", "Heat protectant", "Hair color", "Styling gel"] },
+      { title: "Tools", items: ["Hair brush", "Hair comb", "Hair accessories", "Hair rollers"] }
+    ],
+    Appliances: [
+      { title: "Hair styling", items: ["Hair dryer", "Straightener", "Curling iron", "Hot air brush", "Multi styler"] },
+      { title: "Grooming", items: ["Epilator", "Body groomer", "Face trimmer", "Electric shaver"] },
+      { title: "Skin tools", items: ["Facial cleansing brush", "Face massager", "Foot file", "Nail care tool"] },
+      { title: "Oral care", items: ["Electric toothbrush", "Water flosser", "Oral irrigator", "Tooth flosser"] }
+    ],
+    "Bath & Body": [
+      { title: "Bath & shower", items: ["Body wash", "Soap", "Body scrub", "Bath salts", "Bath soak", "Loofah"] },
+      { title: "Body moisturizers", items: ["Body lotion", "Body butter", "Body oil", "Hand cream", "Body mist"] },
+      { title: "Hands & feet", items: ["Hand wash", "Foot cream", "Foot scrub", "Hand mask", "Cuticle oil"] },
+      { title: "Daily care", items: ["Deodorant", "Feminine wash", "Shaving gel", "Body sunscreen"] }
+    ],
+    Natural: [
+      { title: "Botanical skin", items: ["Neem cleanser", "Aloe gel", "Rose water toner", "Herbal moisturizer", "Calendula balm"] },
+      { title: "Plant-based hair care", items: ["Herbal shampoo", "Coconut hair oil", "Botanical conditioner", "Scalp oil"] },
+      { title: "Aromatherapy", items: ["Essential oil", "Massage oil", "Scented candle", "Reed diffuser"] },
+      { title: "Bath rituals", items: ["Natural soap", "Herbal bath soak", "Sugar body polish", "Herbal body mist"] }
+    ],
+    "Mom & Baby": [
+      { title: "Baby bath", items: ["Baby wash", "Baby shampoo", "Baby lotion", "Baby oil"] },
+      { title: "Diaper care", items: ["Baby wipes", "Diaper cream", "Baby powder", "Rash cream"] },
+      { title: "Feeding & comfort", items: ["Feeding bottle", "Silicone teether", "Bottle brush", "Nursing balm"] },
+      { title: "For moms", items: ["Maternity lotion", "Nursing pads", "Stretch mark oil", "Maternity care kit"] }
+    ],
+    "Health & Wellness": [
+      { title: "Everyday wellness", items: ["Daily multivitamin", "Herbal tea", "Hydration powder", "Vitamin C supplement"] },
+      { title: "Fitness", items: ["Plant protein", "Protein shaker", "Electrolyte mix", "Resistance band"] },
+      { title: "Rest & reset", items: ["Sleep mask", "Aromatherapy diffuser", "Relaxation tea", "Massage roller"] },
+      { title: "Personal care", items: ["Foot care", "Body massage oil", "Wellness journal", "Reusable water bottle"] }
+    ],
+    Men: [
+      { title: "Shaving", items: ["Razor", "Shaving cream", "Aftershave balm", "Face trimmer"] },
+      { title: "Beard care", items: ["Beard oil", "Beard wash", "Beard balm", "Beard comb", "Beard serum"] },
+      { title: "Skin & body", items: ["Men's face wash", "Men's moisturizer", "Men's body wash", "Men's sunscreen"] },
+      { title: "Hair & fragrance", items: ["Men's shampoo", "Hair styling cream", "Men's body mist", "Eau de toilette"] }
+    ],
+    Fragrance: [
+      { title: "Perfumes", items: ["Eau de parfum", "Eau de toilette", "Perfume oil", "Solid perfume"] },
+      { title: "Scent families", items: ["Citrus fragrance", "Floral fragrance", "Woody fragrance", "Fresh fragrance", "Warm fragrance"] },
+      { title: "Discovery & gifts", items: ["Discovery set", "Travel spray", "Fragrance gift set", "Mini perfume set"] },
+      { title: "Home fragrance", items: ["Scented candle", "Reed diffuser", "Room spray", "Closet sachet"] }
+    ],
+    "Fashion Selects": [
+      { title: "Everyday accessories", items: ["Beauty pouch", "Compact mirror", "Hair accessories", "Spa headband"] },
+      { title: "Sets & gifting", items: ["Beauty gift set", "Travel beauty kit", "Self-care set", "Accessory set"] }
+    ]
+  };
   const products = [];
   const add = (id, name, category, type, price, image, options = {}) => {
     products.push({
@@ -123,6 +189,52 @@
   add("fashion-mirror", "Pocket Glow Compact Mirror", "Fashion Selects", "Accessories", 399, "assets/cream.jpg", { size: "One size" });
   add("fashion-headband", "Soft Spa Headband", "Fashion Selects", "Hair accessories", 249, "assets/facecream.jpg", { size: "One size" });
 
+  const categoryImages = {
+    Makeup: "assets/lipstick.jpg",
+    Skin: "assets/cream.jpg",
+    Hair: "assets/serum.jpg",
+    Appliances: "assets/mascara.jpg",
+    "Bath & Body": "assets/facecream.jpg",
+    Natural: "assets/toner.jpg",
+    "Mom & Baby": "assets/cream.jpg",
+    "Health & Wellness": "assets/serum.jpg",
+    Men: "assets/cleanser.jpg",
+    Fragrance: "assets/toner.jpg",
+    "Fashion Selects": "assets/facecream.jpg"
+  };
+  const categoryPrices = {
+    Makeup: 399,
+    Skin: 449,
+    Hair: 399,
+    Appliances: 799,
+    "Bath & Body": 249,
+    Natural: 299,
+    "Mom & Baby": 249,
+    "Health & Wellness": 349,
+    Men: 349,
+    Fragrance: 599,
+    "Fashion Selects": 249
+  };
+  Object.entries(categoryMenus).forEach(([category, groups]) => {
+    let itemIndex = 0;
+    groups.forEach(group => group.items.forEach(item => {
+      const alreadyListed = products.some(product =>
+        product.category === category &&
+        `${product.type} ${product.name}`.toLowerCase().includes(item.toLowerCase())
+      );
+      if (!alreadyListed) {
+        const id = `menu-${categorySlug(category)}-${categorySlug(item)}`;
+        const name = `${item} · ${category} Edit`;
+        const price = categoryPrices[category] + (itemIndex % 8) * 55;
+        add(id, name, category, item, price, categoryImages[category], {
+          size: "Standard size",
+          discount: itemIndex % 5 === 0 ? 10 : 0
+        });
+      }
+      itemIndex += 1;
+    }));
+  });
+
   const money = amount => `₹${Math.round(amount).toLocaleString("en-IN")}`;
   const discountedPrice = product => Math.round(product.price * (100 - product.discount) / 100);
   const shadeImageFilter = shade => ({
@@ -158,8 +270,14 @@
     if (!products.some(product => product.id === id)) delete cart[id];
     else if (typeof cart[id] !== "number") cart[id] = Number(cart[id]) || 0;
   });
-  const categoryUrl = category =>
-    `?page=products&category=${encodeURIComponent(categorySlug(category))}`;
+  const categoryUrl = (category, query = "") => {
+    const search = new URLSearchParams({
+      page: "products",
+      category: categorySlug(category)
+    });
+    if (query) search.set("q", query);
+    return `?${search.toString()}`;
+  };
   const strip = document.createElement("div");
   strip.className = "glow-strip";
   strip.innerHTML = `<span>GLOW DAYS</span><span>Find a new favourite across beauty, care &amp; more</span><a href="${categoryUrl("offers")}">Shop current offers →</a><span class="strip-promise">Free delivery over ₹999</span>`;
@@ -167,9 +285,45 @@
   const categoryNav = document.createElement("nav");
   categoryNav.className = "store-categories";
   categoryNav.setAttribute("aria-label", "Shop departments");
-  categoryNav.innerHTML = categories.map(category =>
-    `<a href="${categoryUrl(category)}">${category}</a>`
-  ).join("") + `<a class="offer-link" href="${categoryUrl("offers")}">Offers</a>`;
+  categoryNav.innerHTML = categories.map(category => `
+    <details class="store-menu">
+      <summary>${category}</summary>
+      <div class="mega-menu">
+        <a class="mega-menu-all" href="${categoryUrl(category)}">Explore all ${category}</a>
+        <div class="mega-menu-grid">
+          ${categoryMenus[category].map(group => `
+            <section class="mega-menu-section">
+              <h3>${group.title}</h3>
+              <ul>${group.items.map(item =>
+                `<li><a href="${categoryUrl(category, item)}">${item}</a></li>`
+              ).join("")}</ul>
+            </section>
+          `).join("")}
+        </div>
+      </div>
+    </details>
+  `).join("") + `<a class="offer-link" href="${categoryUrl("offers")}">Offers</a>`;
+  const categoryMenusInDom = Array.from(categoryNav.querySelectorAll(".store-menu"));
+  const closeOtherMenus = currentMenu => categoryMenusInDom.forEach(menu => {
+    if (menu !== currentMenu) menu.open = false;
+  });
+  categoryMenusInDom.forEach(menu => {
+    menu.addEventListener("pointerenter", event => {
+      if (event.pointerType !== "mouse") return;
+      closeOtherMenus(menu);
+      menu.open = true;
+    });
+    menu.addEventListener("pointerleave", () => {
+      if (!menu.contains(document.activeElement)) menu.open = false;
+    });
+    menu.addEventListener("focusin", () => {
+      closeOtherMenus(menu);
+      menu.open = true;
+    });
+    menu.addEventListener("focusout", event => {
+      if (!menu.contains(event.relatedTarget) && !menu.matches(":hover")) menu.open = false;
+    });
+  });
   const header = document.querySelector(".header");
   if (header) header.insertAdjacentElement("afterend", categoryNav);
 
