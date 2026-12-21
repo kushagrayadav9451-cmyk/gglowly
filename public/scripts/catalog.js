@@ -72,9 +72,27 @@
     ]
   };
   const products = [];
+  const productDescription = (category, type) => {
+    const label = type.toLowerCase();
+    const descriptions = {
+      Makeup: `A colour-led ${label} pick from Glowly's Color Studio edit. Shade and finish details are illustrative.`,
+      Skin: `A routine-friendly ${label} listing from Glowly's Daily Rituals edit. Check the real label for ingredients and directions.`,
+      Hair: `A ${label} pick from Glowly's Texture Notes edit. Product performance and usage details should be confirmed on the real packaging.`,
+      Appliances: `A styling-tool listing from Glowly's Studio Kit edit. Confirm specifications, included parts and safety guidance before use.`,
+      "Bath & Body": `A comfort-focused ${label} listing from Glowly's Soft Hours edit. Scent and formula details are illustrative.`,
+      Natural: `A botanical-inspired ${label} listing from Glowly's Green Notes edit. Confirm ingredients and sourcing on the actual label.`,
+      "Mom & Baby": `A family-care ${label} listing from Glowly's Little Moments edit. Check age guidance and directions on the actual packaging.`,
+      "Health & Wellness": `A lifestyle ${label} listing from Glowly's Everyday Balance edit. This demo listing makes no health or treatment claims.`,
+      Men: `A grooming ${label} listing from Glowly's Modern Ritual edit. Scent and formula details are illustrative.`,
+      Fragrance: `A scent-led ${label} listing from Glowly's Sillage Stories edit. Notes and longevity are examples, not verified product claims.`,
+      "Fashion Selects": `A practical ${label} accessory from Glowly's Everyday Finds edit. Materials and dimensions are illustrative.`
+    };
+    return descriptions[category] || `An original ${label} listing from the Glowly demo catalogue.`;
+  };
   const add = (id, name, category, type, price, image, options = {}) => {
     products.push({
       id, name, category, type, price, image,
+      description: options.description || productDescription(category, type),
       size: options.size || "Standard size",
       shade: options.shade || "",
       shadeColor: options.shadeColor || "#c4536f",
@@ -215,6 +233,19 @@
     Fragrance: 599,
     "Fashion Selects": 249
   };
+  const nameCollections = {
+    Makeup: ["Soft Focus", "Petal Theory", "Afterglow", "Cloud Tint", "Velvet Hour", "Sunroom", "Rose Filter", "Color Story"],
+    Skin: ["Dew Garden", "Quiet Current", "Cloud Canvas", "First Light", "Stillwater", "Daybreak", "Soft Landing", "Clear Skies"],
+    Hair: ["Satin Current", "Silk & Sway", "Crown Notes", "Tress Theory", "Smooth Drift", "Curl Chapter", "Lush Lines", "Mane Muse"],
+    Appliances: ["Studio Form", "GlowCraft", "Daily Device", "Style Lab", "Sculpt & Set", "The Ready Edit"],
+    "Bath & Body": ["Soft Hours", "Citrus Field", "Petal Bath", "Sunday Skin", "Warm Rituals", "Velvet Tide"],
+    Natural: ["Wildflower Edit", "Garden Notes", "Earth & Ease", "Botanical Hour", "Green Reverie", "Rooted Ritual"],
+    "Mom & Baby": ["Little Cloud", "Soft Nest", "Tiny Day", "Tender Grove", "New Moon", "Gentle Beginnings"],
+    "Health & Wellness": ["Rest & Ritual", "Balance Break", "Slow Morning", "Kindred Calm", "Evening Ease", "Bright Start"],
+    Men: ["Field Notes", "Modern Ritual", "Quiet Woods", "Daily Form", "Fresh Chapter", "Northbound"],
+    Fragrance: ["Sillage Stories", "Amber Hour", "Citrus Reverie", "Petal & Smoke", "Night Orchard", "Golden Haze"],
+    "Fashion Selects": ["Pocket Edit", "Everyday Muse", "Weekend Form", "Soft Structure", "Carry Light", "Little Luxuries"]
+  };
   Object.entries(categoryMenus).forEach(([category, groups]) => {
     let itemIndex = 0;
     groups.forEach(group => group.items.forEach(item => {
@@ -224,8 +255,9 @@
       );
       if (!alreadyListed) {
         const id = `menu-${categorySlug(category)}-${categorySlug(item)}`;
-        const name = `${item} · ${category} Edit`;
-        const price = categoryPrices[category] + (itemIndex % 8) * 55;
+        const collection = nameCollections[category][itemIndex % nameCollections[category].length];
+        const name = `${collection} ${item}`;
+        const price = categoryPrices[category] + (itemIndex % 9) * 55;
         add(id, name, category, item, price, categoryImages[category], {
           size: "Standard size",
           discount: itemIndex % 5 === 0 ? 10 : 0
@@ -380,7 +412,7 @@
         <label>Lip shade<select id="filter-shade"><option value="">All shades</option></select></label>
         <label>Fragrance notes<select id="filter-scent"><option value="">All fragrance notes</option></select></label>
         <label class="deal-filter"><input id="filter-deals" type="checkbox"> Show offers only</label>
-        <p class="sample-note">Demo catalogue: real brand photos are reused and may not show the exact listing. Prices, descriptions, ingredients, reviews and dates are illustrative; check real product labels before use.</p>
+        <p class="sample-note">Original Glowly demo listings: existing brand photos are reused and may not show the exact item. Prices, descriptions, ingredients, reviews and dates are illustrative; check real product labels before use.</p>
       </aside>
       <div class="catalog-results">
         <div class="results-heading"><div><p class="shop-kicker">THE GLOWLY EDIT</p><h1 id="results-title">Beauty, care &amp; more</h1><p id="results-count"></p></div>
@@ -440,7 +472,7 @@
         <img src="${product.image}" alt="${escapeHtml(product.photoBrand)} product photo" loading="lazy">
       </button>
       <div class="catalog-card-info">
-        <p class="catalog-brand">PHOTO: ${escapeHtml(product.photoBrand)} · ${escapeHtml(product.type)}</p>
+        <p class="catalog-brand">GLOWLY EDIT · PHOTO: ${escapeHtml(product.photoBrand)}</p>
         <button class="catalog-name" type="button" data-open-product="${product.id}">${escapeHtml(product.name)}</button>
         ${product.shade ? `<p class="catalog-variant"><span class="tiny-swatch" style="--swatch:${product.shadeColor}"></span>${escapeHtml(product.shade)}</p>` : ""}
         <p class="catalog-price">${money(price)} ${product.discount ? `<del>${money(product.price)}</del><span>${product.discount}% off</span>` : ""}</p>
@@ -475,7 +507,7 @@
   detailDialog.innerHTML = `<button class="dialog-close" type="button" aria-label="Close details">&times;</button>
     <div class="catalog-detail-layout"><img class="catalog-detail-image" alt="">
     <div class="catalog-detail-copy"><p class="catalog-brand"></p><h2 id="catalog-detail-name"></h2>
-      <p class="catalog-detail-price"></p><p class="catalog-detail-size"></p><p class="catalog-detail-scent"></p>
+      <p class="catalog-detail-price"></p><p class="catalog-detail-description"></p><p class="catalog-detail-size"></p><p class="catalog-detail-scent"></p>
       <div class="shade-chooser"><h3>Choose a shade / option</h3><div class="shade-options"></div></div>
       <h3>Ingredients / materials</h3><p class="catalog-ingredients"></p>
       <h3>Manufacture &amp; expiry</h3><p class="catalog-dates"></p>
@@ -589,9 +621,10 @@
     activeProduct = product;
     detailDialog.querySelector(".catalog-detail-image").src = product.image;
     detailDialog.querySelector(".catalog-detail-image").alt = `${product.photoBrand} product photo`;
-    detailDialog.querySelector(".catalog-detail-copy .catalog-brand").textContent = `PHOTO: ${product.photoBrand} · DEMO CATALOGUE`;
+    detailDialog.querySelector(".catalog-detail-copy .catalog-brand").textContent = `GLOWLY EDIT · PHOTO: ${product.photoBrand}`;
     detailDialog.querySelector("#catalog-detail-name").textContent = product.name;
     detailDialog.querySelector(".catalog-detail-price").textContent = `${money(discountedPrice(product))}${product.discount ? `  ·  ${product.discount}% offer  ·  ${money(product.price)} before offer` : ""}`;
+    detailDialog.querySelector(".catalog-detail-description").textContent = product.description;
     detailDialog.querySelector(".catalog-detail-size").textContent = `Size: ${product.size}`;
     detailDialog.querySelector(".catalog-detail-scent").textContent = product.scent
       ? `Scent / notes: ${product.scent}${product.notes ? ` (${product.notes})` : ""}`
