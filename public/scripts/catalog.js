@@ -158,17 +158,18 @@
     if (!products.some(product => product.id === id)) delete cart[id];
     else if (typeof cart[id] !== "number") cart[id] = Number(cart[id]) || 0;
   });
-  const categoryUrl = category => `products.html?category=${encodeURIComponent(categorySlug(category))}`;
+  const categoryUrl = category =>
+    `?page=products&category=${encodeURIComponent(categorySlug(category))}`;
   const strip = document.createElement("div");
   strip.className = "glow-strip";
-  strip.innerHTML = `<span>GLOW DAYS</span><span>Find a new favourite across beauty, care &amp; more</span><a href="products.html?category=offers">Shop current offers →</a><span class="strip-promise">Free delivery over ₹999</span>`;
+  strip.innerHTML = `<span>GLOW DAYS</span><span>Find a new favourite across beauty, care &amp; more</span><a href="${categoryUrl("offers")}">Shop current offers →</a><span class="strip-promise">Free delivery over ₹999</span>`;
   document.body.insertBefore(strip, document.body.firstElementChild);
   const categoryNav = document.createElement("nav");
   categoryNav.className = "store-categories";
   categoryNav.setAttribute("aria-label", "Shop departments");
   categoryNav.innerHTML = categories.map(category =>
     `<a href="${categoryUrl(category)}">${category}</a>`
-  ).join("") + `<a class="offer-link" href="products.html?category=offers">Offers</a>`;
+  ).join("") + `<a class="offer-link" href="${categoryUrl("offers")}">Offers</a>`;
   const header = document.querySelector(".header");
   if (header) header.insertAdjacentElement("afterend", categoryNav);
 
@@ -188,12 +189,12 @@
       <div class="shop-hero-photo"><img src="assets/facecream.jpg" alt="Beauty and skincare products"></div>
     </section>
     <section class="offer-ribbon" aria-label="Current Glowly offers">
-      <a href="products.html?category=offers"><strong>15% off</strong><span>on selected glow essentials</span><small>Prices shown on marked products</small></a>
-      <a href="products.html?category=makeup"><strong>Find your shade</strong><span>Lipstick, tint, gloss &amp; more</span><small>Pink · Nude · Red · Brown · Coral · Maroon</small></a>
+      <a href="${categoryUrl("offers")}"><strong>15% off</strong><span>on selected glow essentials</span><small>Prices shown on marked products</small></a>
+      <a href="${categoryUrl("Makeup")}"><strong>Find your shade</strong><span>Lipstick, tint, gloss &amp; more</span><small>Pink · Nude · Red · Brown · Coral · Maroon</small></a>
       <a href="#shop-products"><strong>Free delivery</strong><span>when your bag is ₹999+</span><small>Standard delivery · demo estimate</small></a>
     </section>
     <section class="shop-category-shortcuts wrap">
-      <div class="section-heading"><div><p class="shop-kicker">MAKE IT YOURS</p><h2>Explore every corner</h2></div><a href="products.html">Browse all products →</a></div>
+      <div class="section-heading"><div><p class="shop-kicker">MAKE IT YOURS</p><h2>Explore every corner</h2></div><a href="?page=products">Browse all products →</a></div>
       <div class="category-tiles">${categories.map((category, index) =>
         `<a href="${categoryUrl(category)}" class="category-tile tile-${index + 1}"><span>${category}</span><small>Explore collection →</small></a>`
       ).join("")}</div>
@@ -565,7 +566,7 @@
     }));
     Object.keys(cart).forEach(id => delete cart[id]);
     localStorage.setItem(cartKey, JSON.stringify(cart));
-    window.location.href = "thanks.html";
+    window.location.href = "?page=thanks";
   });
 
   const queryProduct = new URLSearchParams(location.search).get("product");

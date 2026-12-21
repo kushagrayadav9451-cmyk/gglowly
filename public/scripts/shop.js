@@ -267,7 +267,7 @@
     }));
     Object.keys(cart).forEach(id => delete cart[id]);
     renderCart();
-    window.location.href = "thanks.html";
+    window.location.href = "?page=thanks";
   });
 
   renderCart();

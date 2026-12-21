@@ -46,7 +46,7 @@ function preparePage(source) {
     if (pageName && pages[pageName]) {
       const query = new URLSearchParams(target.search);
       query.set("page", pageName);
-      element.setAttribute(attribute, `/?${query.toString()}${target.hash}`);
+      element.setAttribute(attribute, `?${query.toString()}${target.hash}`);
     }
   });
 
@@ -54,7 +54,9 @@ function preparePage(source) {
     title,
     bodyClass: documentTemplate.body.className,
     markup: documentTemplate.body.innerHTML,
-    scripts: scripts.map(script => `/scripts/${script.split("/").pop()}`),
+    scripts: scripts.map(script =>
+      new URL(`scripts/${script.split("/").pop()}`, new URL(".", window.location.href)).pathname
+    ),
   };
 }
 
