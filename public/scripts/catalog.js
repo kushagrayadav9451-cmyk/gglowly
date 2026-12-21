@@ -235,6 +235,59 @@
     }));
   });
 
+  const xmlEscape = value => String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&apos;"
+  }[character]));
+  const productPackshot = (product, index) => {
+    const hue = (index * 137) % 360;
+    const main = `hsl(${hue} 52% 72%)`;
+    const accent = `hsl(${(hue + 34) % 360} 42% 42%)`;
+    const soft = `hsl(${hue} 55% 93%)`;
+    const typeLabel = xmlEscape(product.type.slice(0, 17).toUpperCase());
+    const nameLabel = xmlEscape(
+      `${product.name.split(" · ")[0]}${product.shade ? ` ${product.shade}` : ""}`
+        .slice(0, 26)
+        .toUpperCase()
+    );
+    const kind = `${product.category} ${product.type} ${product.name}`.toLowerCase();
+    let packageShape;
+
+    if (/lipstick/.test(kind)) {
+      packageShape = `<rect x="148" y="111" width="64" height="112" rx="8" fill="url(#pack)" stroke="${accent}" stroke-width="2"/><path d="M155 111V83q25-21 50 0v28z" fill="${main}" stroke="${accent}" stroke-width="2"/><rect x="144" y="104" width="72" height="12" rx="4" fill="${accent}"/>`;
+    } else if (/(hair dryer|straightener|curling iron|multi styler)/.test(kind)) {
+      packageShape = `<path d="M99 93h118a24 24 0 0 1 24 24v27a24 24 0 0 1-24 24h-20v53h-42v-53h-56a25 25 0 0 1-25-25v-25a25 25 0 0 1 25-25z" fill="url(#pack)" stroke="${accent}" stroke-width="3"/><path d="M78 107h24v44H78z" fill="${accent}"/><path d="M157 168h40v17h-40z" fill="${accent}"/><circle cx="178" cy="139" r="7" fill="#fffaf4"/>`;
+    } else if (/(brush|comb|curler|trimmer|shaver|toothbrush|flosser|massager|roller|epilator|groomer|razor|file)/.test(kind)) {
+      packageShape = `<rect x="151" y="73" width="58" height="158" rx="28" fill="url(#pack)" stroke="${accent}" stroke-width="3"/><rect x="157" y="61" width="46" height="28" rx="10" fill="${accent}"/><rect x="163" y="93" width="34" height="18" rx="8" fill="#fffaf4" opacity=".8"/><circle cx="180" cy="213" r="7" fill="${accent}"/>`;
+    } else if (/(palette|kit|set|pouch|gift)/.test(kind)) {
+      packageShape = `<rect x="87" y="91" width="186" height="137" rx="18" fill="url(#pack)" stroke="${accent}" stroke-width="3"/><rect x="99" y="103" width="162" height="112" rx="12" fill="#fffaf4" opacity=".7"/><circle cx="123" cy="126" r="11" fill="${main}"/><circle cx="155" cy="126" r="11" fill="${accent}"/><circle cx="187" cy="126" r="11" fill="${main}"/><circle cx="219" cy="126" r="11" fill="${accent}"/>`;
+    } else if (/(cream|balm|gel|mask|powder|soap|scrub|butter|moisturizer)/.test(kind)) {
+      packageShape = `<rect x="112" y="117" width="136" height="103" rx="20" fill="url(#pack)" stroke="${accent}" stroke-width="3"/><rect x="105" y="99" width="150" height="28" rx="9" fill="${accent}"/><path d="M123 145h114v54H123z" fill="#fffaf4" opacity=".78"/>`;
+    } else {
+      packageShape = `<rect x="127" y="83" width="106" height="145" rx="24" fill="url(#pack)" stroke="${accent}" stroke-width="3"/><rect x="150" y="61" width="60" height="31" rx="8" fill="${accent}"/><rect x="162" y="45" width="36" height="20" rx="5" fill="${main}"/><rect x="136" y="139" width="88" height="59" rx="9" fill="#fffaf4" opacity=".84"/>`;
+    }
+
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 280">
+      <defs><linearGradient id="pack" x1="0" x2="1" y1="0" y2="1"><stop stop-color="${soft}"/><stop offset="1" stop-color="${main}"/></linearGradient></defs>
+      <rect width="360" height="280" rx="18" fill="#fbf5f4"/>
+      <circle cx="58" cy="54" r="34" fill="${main}" opacity=".24"/>
+      <circle cx="306" cy="217" r="48" fill="${accent}" opacity=".12"/>
+      <ellipse cx="180" cy="236" rx="90" ry="12" fill="${accent}" opacity=".18"/>
+      ${packageShape}
+      <text x="180" y="166" text-anchor="middle" fill="${accent}" font-family="Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1">GLOWLY</text>
+      <text x="180" y="183" text-anchor="middle" fill="#4a343d" font-family="Arial,sans-serif" font-size="8" font-weight="600">${typeLabel}</text>
+      <text x="180" y="248" text-anchor="middle" fill="#4a343d" font-family="Arial,sans-serif" font-size="8" font-weight="600">${nameLabel}</text>
+      <text x="180" y="266" text-anchor="middle" fill="${accent}" font-family="Arial,sans-serif" font-size="11" font-weight="700" letter-spacing="2">GLOWLY</text>
+    </svg>`;
+    return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+  };
+  products.forEach((product, index) => {
+    product.image = productPackshot(product, index);
+  });
+
   const money = amount => `₹${Math.round(amount).toLocaleString("en-IN")}`;
   const discountedPrice = product => Math.round(product.price * (100 - product.discount) / 100);
   const shadeImageFilter = shade => ({
@@ -326,6 +379,17 @@
   });
   const header = document.querySelector(".header");
   if (header) header.insertAdjacentElement("afterend", categoryNav);
+
+  document.querySelectorAll(".card .add input").forEach(input => {
+    const id = input.id.replace(/^add-/, "");
+    const product = products.find(item => item.id === id) ||
+      (id === "lipstick" ? products.find(item => item.variantGroup === "matte-lipstick") : null);
+    const image = input.closest(".card")?.querySelector(".pic img");
+    if (product && image) {
+      image.src = product.image;
+      image.alt = product.name;
+    }
+  });
 
   if (!document.body.classList.contains("catalog-page")) return;
 
